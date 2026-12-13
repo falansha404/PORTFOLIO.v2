@@ -838,12 +838,9 @@ export function PhotoshopUI() {
     return () => document.removeEventListener("keydown", onKey);
   }, [setActiveTool, zoomIn, zoomOut, reset, resetView, setPan, switchMode, undo, toggleDark, dark, helpOpen, aboutOpen, adminGuideOpen, welcomeOpen]);
 
-  if (!booted) {
-    return <BootSplash onDone={() => setBooted(true)} />;
-  }
-
   return (
     <div className="ps-shell">
+      {!booted && <BootSplash onDone={() => setBooted(true)} />}
       <MenuBar
         mode={mode}
         onSwitchMode={switchMode}
