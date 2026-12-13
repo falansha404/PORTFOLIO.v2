@@ -9477,3 +9477,46 @@ input[type="range"].ps-adj-slider::-webkit-slider-thumb:hover {
 @media (max-width: 640px) {
   .ps-shell { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* 7. Server-rendered hero (phones).
+   The hero text is in the HTML at build time, so the largest content on the page
+   paints with the first paint instead of waiting for hydration. The workspace
+   replaces it in the same frame it mounts, and `hero-instant` skips the entrance
+   animation on that first frame so nothing flashes between the two. */
+#ssr-hero { display: none; }
+
+@media (max-width: 820px) {
+  #ssr-hero {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    background: var(--ps-bg);
+  }
+  #ssr-hero .ssr-artboard {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 98px;
+    bottom: 0;
+    padding: 16px 12px 80px;
+    background: var(--ps-canvas-bg);
+    overflow: hidden;
+  }
+  /* The static hero is the loading screen on phones, so the boot splash is skipped. */
+  .ps-boot { display: none !important; }
+}
+
+html.app-mounted #ssr-hero { display: none !important; }
+
+html.hero-instant .ps-hero-tag,
+html.hero-instant .ps-hero-name,
+html.hero-instant .ps-hero-char,
+html.hero-instant .ps-hero-role,
+html.hero-instant .ps-hero-bio,
+html.hero-instant .ps-hero-meta,
+html.hero-instant .ps-hero-cta {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}

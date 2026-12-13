@@ -55,6 +55,29 @@ export function PhotoshopUI() {
   } = useCanvasStore();
 
   const [booted, setBooted] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [isPhone, setIsPhone] = useState(false);
+
+  useEffect(() => {
+    setIsPhone(window.matchMedia("(max-width: 820px)").matches);
+    setMounted(true);
+  }, []);
+
+  // On phones the server-rendered hero is already on screen, so the workspace takes
+  // over as soon as it mounts instead of waiting behind the boot splash. Wider
+  // screens keep the splash, because the desktop artboard is inset by the toolbars
+  // and the static hero cannot match it without a layout jump.
+  useEffect(() => {
+    if (!mounted || !isPhone) return;
+    setBooted(true);
+    const root = document.documentElement;
+    root.classList.add("app-mounted", "hero-instant");
+    const t = window.setTimeout(() => root.classList.remove("hero-instant"), 1600);
+    return () => {
+      window.clearTimeout(t);
+      root.classList.remove("app-mounted", "hero-instant");
+    };
+  }, [mounted, isPhone]);
   const [mode, setMode] = useState<"design" | "pharma">("design");
   const [openProject, setOpenProject] = useState<Project | null>(null);
   const [hiddenProjects, setHiddenProjects] = useState<Set<number>>(new Set());
@@ -113,13 +136,14 @@ export function PhotoshopUI() {
   const [layerBlendMode, setLayerBlendMode] = useState<string>("normal");
   const [selectedLayerId, setSelectedLayerId] = useState<string>("canvas-edits");
 
-  // Show welcome dialog once on first boot (after splash) if not dismissed
+  // Show welcome dialog once on first boot (after splash) if not dismissed.
+  // Skipped on phones: the modal covers the hero that now paints immediately.
   useEffect(() => {
-    if (booted && !isWelcomeDismissed()) {
+    if (booted && !isPhone && !isWelcomeDismissed()) {
       const t = window.setTimeout(() => setWelcomeOpen(true), 600);
       return () => window.clearTimeout(t);
     }
-  }, [booted]);
+  }, [booted, isPhone]);
 
   // Brush color follows accent by default — but user can override via palette
   useEffect(() => {
@@ -838,7 +862,11 @@ export function PhotoshopUI() {
     return () => document.removeEventListener("keydown", onKey);
   }, [setActiveTool, zoomIn, zoomOut, reset, resetView, setPan, switchMode, undo, toggleDark, dark, helpOpen, aboutOpen, adminGuideOpen, welcomeOpen]);
 
-  if (!booted) {
+  if (!mounted) {
+    return <BootSplash onDone={() => setBooted(true)} />;
+  }
+
+  if (!isPhone && !booted) {
     return <BootSplash onDone={() => setBooted(true)} />;
   }
 
