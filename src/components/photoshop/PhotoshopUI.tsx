@@ -55,25 +55,6 @@ export function PhotoshopUI() {
   } = useCanvasStore();
 
   const [booted, setBooted] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  // The workspace renders on the client only (it reads window/localStorage during
-  // render), but it no longer waits behind a fixed splash timer: the splash is the
-  // pre-hydration placeholder, and the workspace mounts on the next painted frame so
-  // the splash still gets its first paint while the main thread is free.
-  useEffect(() => {
-    let inner = 0;
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(() => {
-        setMounted(true);
-        setBooted(true);
-      });
-    });
-    return () => {
-      cancelAnimationFrame(outer);
-      cancelAnimationFrame(inner);
-    };
-  }, []);
   const [mode, setMode] = useState<"design" | "pharma">("design");
   const [openProject, setOpenProject] = useState<Project | null>(null);
   const [hiddenProjects, setHiddenProjects] = useState<Set<number>>(new Set());
@@ -857,7 +838,7 @@ export function PhotoshopUI() {
     return () => document.removeEventListener("keydown", onKey);
   }, [setActiveTool, zoomIn, zoomOut, reset, resetView, setPan, switchMode, undo, toggleDark, dark, helpOpen, aboutOpen, adminGuideOpen, welcomeOpen]);
 
-  if (!mounted) {
+  if (!booted) {
     return <BootSplash onDone={() => setBooted(true)} />;
   }
 
