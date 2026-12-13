@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Sparkles, FlaskConical, Building2, Keyboard, ArrowRight,
-  Brush, Pill, Mail, Github,
+  Brush, Pill, Mail, Linkedin, Instagram,
 } from "lucide-react";
 import { contact } from "@/lib/data";
 
@@ -184,10 +184,10 @@ export function WelcomeDialog({
                   <Mail size={13} />
                 </a>
                 <a href={contact.linkedin} target="_blank" rel="noreferrer" title="LinkedIn">
-                  <Github size={13} />
+                  <Linkedin size={13} />
                 </a>
                 <a href={contact.instagram} target="_blank" rel="noreferrer" title="Instagram">
-                  <Sparkles size={13} />
+                  <Instagram size={13} />
                 </a>
               </div>
             </div>

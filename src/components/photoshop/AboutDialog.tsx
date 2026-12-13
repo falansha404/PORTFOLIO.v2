@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  X, Sparkles, Eye, Compass, Layers, Brush, Pill, Heart, Target,
+  X, Sparkles, Eye, Compass, Layers, Brush, Pill, Heart, Target, Mail, Linkedin,
 } from "lucide-react";
 import { contact } from "@/lib/data";
 
@@ -190,10 +190,10 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
               </span>
               <div className="ps-welcome-links">
                 <a href={`mailto:${contact.email}`} title="Email">
-                  <Heart size={13} />
+                  <Mail size={13} />
                 </a>
                 <a href={contact.linkedin} target="_blank" rel="noreferrer" title="LinkedIn">
-                  <Sparkles size={13} />
+                  <Linkedin size={13} />
                 </a>
               </div>
             </div>
