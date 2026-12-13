@@ -65,7 +65,13 @@ export function MenuBar({
       </button>
 
       <div className="ps-brand">
-        <div className="ps-brand-logo">Ae</div>
+        <img
+          className="ps-brand-logo"
+          src="/brand-mark.png"
+          alt="Falansha logo"
+          width={44}
+          height={24}
+        />
         <div className="flex flex-col leading-tight">
           <span className="ps-brand-name">Photoshop</span>
           <span className="ps-brand-sub">Abdullah Emad</span>
