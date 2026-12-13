@@ -58,11 +58,21 @@ export function PhotoshopUI() {
   const [mounted, setMounted] = useState(false);
 
   // The workspace renders on the client only (it reads window/localStorage during
-  // render), but it no longer waits behind the boot splash: the splash is just the
-  // pre-hydration placeholder, so the page becomes interactive as soon as React mounts.
+  // render), but it no longer waits behind a fixed splash timer: the splash is the
+  // pre-hydration placeholder, and the workspace mounts on the next painted frame so
+  // the splash still gets its first paint while the main thread is free.
   useEffect(() => {
-    setMounted(true);
-    setBooted(true);
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        setMounted(true);
+        setBooted(true);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
   }, []);
   const [mode, setMode] = useState<"design" | "pharma">("design");
   const [openProject, setOpenProject] = useState<Project | null>(null);
