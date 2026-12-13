@@ -1,0 +1,54 @@
+{
+ "/projects/packaging-cover.webp": [
+  400,
+  800,
+  900,
+  1000
+ ],
+ "/projects/tshirt-cover.webp": [
+  400,
+  800,
+  1000,
+  1600
+ ],
+ "/projects/phai-cover.webp": [
+  400,
+  800,
+  1000,
+  1600
+ ],
+ "/timeline/02-merch.webp": [
+  400,
+  800,
+  1200
+ ],
+ "/timeline/01-opening.webp": [
+  400,
+  800,
+  1200
+ ],
+ "/timeline/05-ramadan.webp": [
+  400,
+  800,
+  1200
+ ],
+ "/timeline/03-chapters.webp": [
+  400,
+  800,
+  1200
+ ],
+ "/timeline/07-fopcu-fair.webp": [
+  400,
+  800,
+  1200
+ ],
+ "/timeline/06-schools.webp": [
+  400,
+  800
+ ],
+ "/timeline/04-ych.webp": [
+  400,
+  800,
+  1200
+ ]
+}
