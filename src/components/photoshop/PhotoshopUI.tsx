@@ -55,6 +55,15 @@ export function PhotoshopUI() {
   } = useCanvasStore();
 
   const [booted, setBooted] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // The workspace renders on the client only (it reads window/localStorage during
+  // render), but it no longer waits behind the boot splash: the splash is just the
+  // pre-hydration placeholder, so the page becomes interactive as soon as React mounts.
+  useEffect(() => {
+    setMounted(true);
+    setBooted(true);
+  }, []);
   const [mode, setMode] = useState<"design" | "pharma">("design");
   const [openProject, setOpenProject] = useState<Project | null>(null);
   const [hiddenProjects, setHiddenProjects] = useState<Set<number>>(new Set());
@@ -838,9 +847,12 @@ export function PhotoshopUI() {
     return () => document.removeEventListener("keydown", onKey);
   }, [setActiveTool, zoomIn, zoomOut, reset, resetView, setPan, switchMode, undo, toggleDark, dark, helpOpen, aboutOpen, adminGuideOpen, welcomeOpen]);
 
+  if (!mounted) {
+    return <BootSplash onDone={() => setBooted(true)} />;
+  }
+
   return (
     <div className="ps-shell">
-      {!booted && <BootSplash onDone={() => setBooted(true)} />}
       <MenuBar
         mode={mode}
         onSwitchMode={switchMode}
