@@ -39,7 +39,10 @@ export interface HistoryEntry {
 interface StoredCanvasData {
   strokes: PaintStroke[];
   texts: TextLayer[];
-  pan: { x: number; y: number };
+  /** Legacy: pan used to be persisted. It is a view position, not content, so
+   *  it is deliberately ignored on load — restoring it reopened the site
+   *  panned past the hero with empty canvas below. */
+  pan?: { x: number; y: number };
   ts: number;
 }
 
@@ -47,7 +50,9 @@ interface StoredCanvasData {
  * Holds the user-created paint splatters + text layers drawn on the canvas.
  * These persist across tool switches and are rendered as an overlay on the artboard.
  * Also keeps a named history list (max 20) for the History panel.
- * Canvas state (strokes, texts, pan) is auto-saved to localStorage and restored on mount.
+ * Canvas state (strokes, texts) is auto-saved to localStorage and restored on mount.
+ * The view position (pan) is NOT persisted: the page must always open at the top
+ * of the artboard with the hero in view.
  */
 export function useCanvasStore() {
   const [strokes, setStrokes] = useState<PaintStroke[]>(() => {
@@ -74,18 +79,8 @@ export function useCanvasStore() {
 
   const [history, setHistory] = useState<HistoryEntry[]>([]);
 
-  const [pan, setPan] = useState<{ x: number; y: number }>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const data: StoredCanvasData = JSON.parse(saved);
-        if (data.pan && typeof data.pan.x === "number" && typeof data.pan.y === "number") {
-          return data.pan;
-        }
-      }
-    } catch { /* ignore */ }
-    return { x: 0, y: 0 };
-  });
+  // View position always starts at the origin — never restored from storage.
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   /* ── Persistence helpers ─────────────────────────────────────── */
 
@@ -94,13 +89,12 @@ export function useCanvasStore() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         strokes,
         texts,
-        pan,
         ts: Date.now(),
       }));
     } catch { /* quota exceeded, ignore */ }
-  }, [strokes, texts, pan]);
+  }, [strokes, texts]);
 
-  /** Auto-save whenever strokes, texts, or pan change */
+  /** Auto-save whenever strokes or texts change */
   useEffect(() => {
     saveToStorage();
   }, [saveToStorage]);
@@ -111,14 +105,13 @@ export function useCanvasStore() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         strokes,
         texts,
-        pan,
         ts: Date.now(),
       }));
       return true;
     } catch {
       return false;
     }
-  }, [strokes, texts, pan]);
+  }, [strokes, texts]);
 
   /** Explicit load – can be wired to File → Open Recent menu action.
    *  Returns true if data was found and restored. */
@@ -129,9 +122,6 @@ export function useCanvasStore() {
       const data: StoredCanvasData = JSON.parse(saved);
       if (Array.isArray(data.strokes)) setStrokes(data.strokes);
       if (Array.isArray(data.texts)) setTexts(data.texts);
-      if (data.pan && typeof data.pan.x === "number" && typeof data.pan.y === "number") {
-        setPan(data.pan);
-      }
       return true;
     } catch {
       return false;

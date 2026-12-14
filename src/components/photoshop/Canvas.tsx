@@ -434,9 +434,25 @@ export function Canvas(props: CanvasProps) {
   // Pan offset moves the artboard within the viewport (for move/zoom feel).
   const scale = zoom / 100;
 
+  // Always open at the top of the artboard. The artboard is its own scroll
+  // container, so a browser that restores scroll position (reload / back
+  // navigation) can reopen the page part-way down; force it back to 0 and take
+  // scroll restoration away from the browser.
+  useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const art = artboardRef.current;
+    if (art) art.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }, []);
+
   // ---- MOVE / HAND: drag to pan (with movement threshold so clicks pass through) ----
   // ---- SCROLL: drag to scroll the artboard's native scrollbar ----
   const onPointerDown = (e: React.PointerEvent) => {
+    // On a phone a finger drag over the canvas is a scroll gesture. Let the
+    // artboard scroll natively; panning on top of that moved the content twice
+    // and left the canvas sitting past the hero with empty board below. The
+    // Hand tool still pans by touch when it is picked deliberately.
+    if (e.pointerType === "touch" && tool === "move") return;
     if (tool === "scroll") {
       dragStart.current = { x: e.clientX, y: e.clientY, panX: 0, panY: 0 };
       scrollDragStart.current = {
