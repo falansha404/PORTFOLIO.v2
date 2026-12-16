@@ -115,7 +115,7 @@ export function StatusBar({
         </button>
       </div>
       <div className="ps-status-section ps-hide-sm">
-        © 2025 Abdullah Emad
+        © {new Date().getFullYear()} Abdullah Emad
       </div>
     </div>
   );

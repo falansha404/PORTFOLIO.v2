@@ -563,7 +563,7 @@ export function PhotoshopUI() {
           ctx.fillStyle = "rgba(255,255,255,0.3)";
           ctx.font = "500 11px system-ui, sans-serif";
           ctx.textBaseline = "bottom";
-          ctx.fillText("Photoshop Portfolio · Abdullah Emad · 2025", 60, H - 30);
+          ctx.fillText(`Photoshop Portfolio · Abdullah Emad · ${new Date().getFullYear()}`, 60, H - 30);
           ctx.fillStyle = accent;
           ctx.fillRect(60, H - 22, 40, 2);
           // Export PNG

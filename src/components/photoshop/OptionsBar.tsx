@@ -795,7 +795,7 @@ export function OptionsBar({
 
       <div className="ps-spacer" />
 
-      <div className="ps-opt-group" style={{ color: "var(--ps-text-dimmer)", fontStyle: "italic" }}>
+      <div className="ps-opt-group ps-hide-sm" style={{ color: "var(--ps-text-dimmer)", fontStyle: "italic" }}>
         Auto-Select: Layer
       </div>
     </div>

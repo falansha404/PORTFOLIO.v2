@@ -1751,7 +1751,24 @@ function ProjectDetail({
         </div>
       </div>
 
-      {project.cover && (
+      {/* Image-led projects (no timeline) get their picture shown whole and
+          full width, with the description directly under it. */}
+      {project.cover && (!project.timeline || project.timeline.length === 0) && (
+        <figure className="ps-detail-cover" data-no-pan>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={project.cover}
+            alt={project.title}
+            className="ps-detail-cover-img"
+            onError={(e) => { e.currentTarget.style.display = "none"; }}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
+        </figure>
+      )}
+
+      {project.cover && project.timeline && project.timeline.length > 0 && (
         <div className="ps-detail-ba-wrap" data-no-pan>
           <div className="ps-section-head" style={{ marginTop: 8 }}>
             <span>Before / After</span>

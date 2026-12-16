@@ -9604,3 +9604,101 @@ html:not(.dark) .ps-panel-tab.active {
     height: 32px;
   }
 }
+
+/* ============================================================
+   CONTENT SHAPE — Dec 2026
+   His projects are one picture each. A card no longer crops the
+   picture into a fixed 150px strip: the cover shows the whole image
+   at its own ratio, and a project page shows it full width with the
+   description under it.
+   ============================================================ */
+
+/* Card cover: let the picture set the height (capped), never crop it. */
+.ps-project-cover.has-image {
+  height: auto;
+  display: block;
+}
+
+.ps-project-cover.has-image .ps-project-cover-img {
+  position: static;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+/* The grid lines, the heavy gradient and the big centred icon tile were
+   there to decorate an empty gradient. Over a real picture they cover it. */
+.ps-project-cover.has-image .ps-project-cover-grid {
+  display: none;
+}
+
+.ps-project-cover.has-image .ps-project-cover-overlay {
+  opacity: 0.25;
+}
+
+.ps-project-cover.has-image .ps-project-cover-icon {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.ps-project-cover.has-image .ps-project-cover-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Project page: full-width picture block for image-led projects. */
+.ps-detail-cover {
+  margin: 24px 0 20px;
+  border-radius: 14px;
+  border: 1px solid var(--ps-border);
+  background: var(--ps-panel-solid);
+  overflow: hidden;
+}
+
+.ps-detail-cover-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .ps-project-cover.has-image .ps-project-cover-img {
+    max-height: 60vh;
+  }
+  .ps-detail-cover-img {
+    max-height: 60vh;
+  }
+}
+
+/* Light theme: status-bar text sat at 4.35:1. */
+html:not(.dark) .ps-statusbar,
+html:not(.dark) .ps-statusbar .ps-status-section,
+html:not(.dark) .ps-statusbar .ps-status-zoom-btn {
+  color: #3f4650;
+}
+
+/* The year chip is a relative grid item by default (it sat centred on the
+   old 150px gradient block). Over a real picture it belongs in the corner. */
+.ps-project-cover.has-image .ps-project-cover-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+}
+
+/* Covers now have different heights, so cards must not stretch to the
+   tallest in the row and leave empty space under the short ones. */
+.ps-projects-grid {
+  align-items: start;
+}
