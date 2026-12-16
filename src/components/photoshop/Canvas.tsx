@@ -323,6 +323,41 @@ export function Canvas(props: CanvasProps) {
   const marqueeDragging = useRef(false);
   const [overlayDims, setOverlayDims] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
 
+  // Opening a project replaces the artboard content, so the scroll position from the
+  // section list (often 1000px+ down) would land the reader in the middle of the
+  // project page, past its title. Start the project at the top and put the list back
+  // where it was when the reader returns.
+  const listScrollRef = useRef(0);
+  // Last scroll offset seen while the section list was on screen. Read on open
+  // because by the time the effect runs the content has already been replaced
+  // and the browser has clamped scrollTop to the shorter project page.
+  const lastListScrollRef = useRef(0);
+  useEffect(() => {
+    const art = artboardRef.current;
+    if (!art) return;
+    if (openProject) {
+      listScrollRef.current = Math.max(lastListScrollRef.current, art.scrollTop);
+      art.scrollTo({ top: 0, left: 0 });
+      return;
+    }
+    // Coming back: the list is shorter than the project page for a frame or two
+    // while it re-mounts, so a single scrollTo would clamp. Retry until the
+    // content is tall enough (or give up after ~20 frames).
+    const target = listScrollRef.current;
+    if (target <= 0) return;
+    let tries = 0;
+    let raf = 0;
+    const restore = () => {
+      art.scrollTo({ top: target, left: 0 });
+      if (art.scrollTop < target - 4 && tries < 20) {
+        tries += 1;
+        raf = requestAnimationFrame(restore);
+      }
+    };
+    raf = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(raf);
+  }, [openProject]);
+
   // Track alt key for zoom tool
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
@@ -899,7 +934,9 @@ export function Canvas(props: CanvasProps) {
             ref={artboardRef}
             className={`ps-artboard tool-${tool} ps-scroll`}
             onScroll={(e) => {
-              setShowScrollTop((e.target as HTMLElement).scrollTop > 300);
+              const top = (e.target as HTMLElement).scrollTop;
+              setShowScrollTop(top > 300);
+              if (!openProject) lastListScrollRef.current = top;
             }}
             style={{
               transformOrigin: "0 0",
@@ -1464,6 +1501,7 @@ function PortfolioContent({
                         fetchPriority={i === 0 ? "high" : "auto"}
                         alt={p.title}
                         className="ps-project-cover-img"
+                        onError={(e) => { e.currentTarget.style.display = "none"; }}
                         loading="lazy"
                         decoding="async"
                         draggable={false}
@@ -1583,7 +1621,9 @@ function PortfolioContent({
             <div className="ps-contact-icon"><Mail size={18} /></div>
             <div>
               <div className="ps-contact-label">Email</div>
-              <div className="ps-contact-value">{contact.email}</div>
+              {/* Break the address at the @ when the card is narrow, instead of
+                  splitting a word in half (word-break: break-all did that). */}
+              <div className="ps-contact-value">{contact.email.split("@")[0]}@<wbr />{contact.email.split("@")[1]}</div>
             </div>
           </a>
           <a className="ps-contact-card" href={`tel:${contact.phone.replace(/\s/g, "")}`}>
@@ -1676,6 +1716,7 @@ function ProjectDetail({
               src={project.cover}
               alt={project.title}
               className="ps-detail-icon-img"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
               draggable={false}
              loading="lazy" decoding="async" />
           )}
@@ -1794,6 +1835,7 @@ function ProjectDetail({
                           srcSet={srcSet(ev.image)}
                           sizes={TIMELINE_SIZES}
                           alt={ev.name}
+                          onError={(e) => { e.currentTarget.style.display = "none"; }}
                           draggable={false}
                           loading="lazy"
                           decoding="async"
@@ -1875,6 +1917,7 @@ function ProjectDetail({
                                 srcSet={srcSet(g)}
                                 sizes="180px"
                                 alt={`${ev.name} — photo ${gi + 1}`}
+                                onError={(e) => { e.currentTarget.style.display = "none"; }}
                                 draggable={false}
                                 loading="lazy"
                                 decoding="async"
@@ -1928,6 +1971,7 @@ function ProjectDetail({
               src={lightbox.images[lightbox.index]}
               alt={`${lightbox.evName} — photo ${lightbox.index + 1}`}
               className="ps-lightbox-img"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
               onClick={(e) => e.stopPropagation()}
               initial={{ opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1959,7 +2003,7 @@ function ProjectDetail({
                     aria-label={`Go to photo ${gi + 1}`}
                     aria-current={gi === lightbox.index}
                   >
-                    <img src={img} alt="" draggable={false}  loading="lazy" decoding="async" />
+                    <img src={img} alt="" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} loading="lazy" decoding="async" />
                   </button>
                 ))}
               </div>

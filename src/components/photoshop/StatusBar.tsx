@@ -92,15 +92,27 @@ export function StatusBar({
         </button>
       )}
       <div className="ps-status-section">
-        <div className="ps-status-zoom-btn" onClick={onZoomOut} title="Zoom out">
+        <button
+          type="button"
+          className="ps-status-zoom-btn"
+          onClick={() => onZoomOut()}
+          title="Zoom out"
+          aria-label="Zoom out"
+        >
           <Minus size={11} />
-        </div>
+        </button>
         <span style={{ fontFamily: "var(--font-geist-mono)", color: "var(--ps-text)" }}>
           {zoom}%
         </span>
-        <div className="ps-status-zoom-btn" onClick={onZoomIn} title="Zoom in">
+        <button
+          type="button"
+          className="ps-status-zoom-btn"
+          onClick={() => onZoomIn()}
+          title="Zoom in"
+          aria-label="Zoom in"
+        >
           <Plus size={11} />
-        </div>
+        </button>
       </div>
       <div className="ps-status-section ps-hide-sm">
         © 2025 Abdullah Emad

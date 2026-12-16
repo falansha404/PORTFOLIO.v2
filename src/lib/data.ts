@@ -418,6 +418,7 @@ export const menuStructure: { label: string; items: string[] }[] = [
     items: [
       "Keyboard Shortcuts…",
       "About Photoshop Portfolio",
+      "How to Edit Content…",
       "Admin Guide…",
       "Visit Abdullah's LinkedIn",
     ],

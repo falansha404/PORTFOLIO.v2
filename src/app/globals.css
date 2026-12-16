@@ -9520,3 +9520,87 @@ html.hero-instant .ps-hero-cta {
   transform: none !important;
   filter: none !important;
 }
+
+/* ============================================================
+   REVIEW HARDENING — Dec 2026
+   Repairs from the end-to-end audit: text that broke mid-word, a
+   collapsed space in the hero name, clipped tab labels, invisible
+   focus rings, light-theme tab contrast, small touch targets and
+   the floating panel button sitting on top of the status bar.
+   ============================================================ */
+
+/* The hero name is typed one character per inline-block span; a
+   whitespace-only inline-block collapses, so "Abdullah Emad" painted as
+   "AbdullahEmad". pre keeps the space. */
+.ps-hero-char {
+  white-space: pre;
+}
+
+/* Status-bar zoom controls are real <button>s now: strip the UA chrome. */
+.ps-status-zoom-btn {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--ps-text-dim);
+}
+
+/* Long category/client names in a card's meta row wrapped into two narrow
+   columns with the separator stranded between them. Let the row flow. */
+.ps-project-meta {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+/* A long email broke mid-word ("gm / ail.com"). Break at the @ instead (the
+   markup carries a <wbr> there) and never split a word that fits. */
+.ps-contact-value {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The fourth panel tab clipped its last letter. */
+.ps-panel-tabs .ps-panel-tab {
+  font-size: 9.5px;
+  letter-spacing: 0;
+}
+
+/* Light theme: the active tab was teal on near-white (1.8:1). */
+html:not(.dark) .ps-panel-tab.active {
+  color: color-mix(in srgb, var(--ps-accent) 55%, #0b1220);
+}
+
+/* Top-bar icon buttons fell back to a 50%-alpha grey focus ring. */
+.ps-menubar .ps-icon-btn:focus-visible,
+.ps-mobile-menu-btn:focus-visible,
+.ps-status-zoom-btn:focus-visible,
+.ps-status-export:focus-visible,
+.ps-tool-swatch-wrap:focus-visible {
+  outline: 2px solid var(--ps-accent);
+  outline-offset: 2px;
+}
+
+/* Touch targets, and the panel toggle that sat on the Export button. */
+@media (max-width: 640px) {
+  .ps-mobile-panel-toggle {
+    bottom: 96px;
+  }
+  .ps-mobile-menu-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .ps-menubar .ps-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .ps-panel-tab {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .ps-tool-swatch-wrap {
+    width: 32px;
+    height: 32px;
+  }
+}
